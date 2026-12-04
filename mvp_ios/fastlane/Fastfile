@@ -1,0 +1,28 @@
+# fastlane · TestFlight 上传（无 Mac 链路最后一环）
+# 可在 GitHub Actions macos runner 或任意 Mac 上执行；本文件为骨架占位，未运行验证。
+#
+# 前置依赖（一次性，App Store Connect 网页端操作）：
+# 1. App Store Connect → 用户和访问 → 集成 → App Store Connect API → 生成密钥（角色：App Manager）
+# 2. 下载 .p8 密钥文件，记下 Key ID 与 Issuer ID
+# 3. 签名证书与描述文件（CI 中可用 fastlane match 或 manual 签名）
+#
+# 运行示例（在 mvp_ios/ 目录）：
+#   fastlane testflight_beta api_key_path:"../AuthKey_XXXX.p8" key_id:"XXXX" issuer_id:"XXXX"
+#
+default_platform(:ios)
+
+platform :ios do
+  desc "编译并上传 IPA 到 TestFlight"
+  lane :testflight_beta do |options|
+    api_key = app_store_connect_api_key(
+      key_id: options[:key_id],
+      issuer_id: options[:issuer_id],
+      key_filepath: options[:api_key_path],
+      duration: 1200
+    )
+    # 编译 + 签名（app-store 包；签名依赖已配置的证书/描述文件）
+    build_app(scheme: "ZYDiary", export_method: "app-store")
+    # 上传 TestFlight（skip_waiting 跳过处理等待，缩短 CI 时长）
+    upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+  end
+end

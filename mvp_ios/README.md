@@ -10,7 +10,7 @@
 | ② Codemagic / 云 Mac | 免费额度或按量 | Codemagic 每月 500 分钟免费（支持原生 iOS）；MacinCloud / 阿里云·腾讯云 macOS 云主机按小时租，适合需要交互式 Xcode 调试时 |
 | ③ 借用一次性 Mac | 零成本 | 找有 Mac 的朋友做一次环境配置 + 首次编译，后续回归交给方案 ① |
 
-**完整无 Mac 链路**（编译 → TestFlight 均不需要本地 Mac）：GitHub Actions 编译 → fastlane（`pilot` 上传，用 App Store Connect API Key 认证）→ TestFlight；上架审核走 App Store Connect 网页端。
+**完整无 Mac 链路**（编译 → TestFlight 均不需要本地 Mac）：GitHub Actions 编译 → fastlane（`pilot` 上传，用 App Store Connect API Key 认证）→ TestFlight；上架审核走 App Store Connect 网页端。**fastlane 物料已就位**（`fastlane/Fastfile` + `Appfile`，`fastlane testflight_beta` 一条命令编译并上传；骨架占位，需 Apple 开发者账号的 API 密钥与签名配置后验证）。
 
 ## 打开方式
 
