@@ -1,0 +1,12 @@
+{
+  "mode": "api",
+  "ts": "2026-12-03T21:03:02",
+  "results": {
+    "M5 问答": {
+      "cases": 63,
+      "passed": 63,
+      "pass_rate": 1.0,
+      "fails": []
+    }
+  }
+}

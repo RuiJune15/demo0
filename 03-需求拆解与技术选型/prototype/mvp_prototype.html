@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>爪印日记 · MVP 交互原型（对应 PRD V1.0）</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { background:#2b2440; display:flex; justify-content:center; padding:24px 0; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+  .phone { width:390px; height:800px; background:#FFF9F4; border-radius:44px; box-shadow:0 24px 60px rgba(0,0,0,.45); overflow:hidden; position:relative; display:flex; flex-direction:column; }
+  .note { position:absolute; top:-22px; left:0; right:0; text-align:center; color:#cfc8e0; font-size:12px; }
+  /* 顶部 */
+  .top { padding:18px 20px 10px; display:flex; justify-content:space-between; align-items:center; }
+  .top .title { font-size:20px; font-weight:700; color:#4a3b5c; }
+  .top .pet { font-size:13px; color:#9b8fae; }
+  /* 到期提醒卡 */
+  .due-card { margin:0 16px 10px; background:#FFF1E0; border:1.5px solid #FFD9AC; border-radius:14px; padding:10px 14px; font-size:13px; color:#8a5a2b; display:flex; align-items:center; gap:8px; }
+  .due-card b { color:#e0862e; }
+  /* 日历 */
+  .cal { margin:6px 16px; background:#fff; border-radius:18px; padding:12px; box-shadow:0 2px 10px rgba(74,59,92,.06); }
+  .cal .month { text-align:center; font-size:15px; font-weight:700; color:#4a3b5c; margin-bottom:8px; }
+  .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .dow { text-align:center; font-size:11px; color:#b9aec9; padding:4px 0; }
+  .cell { aspect-ratio:1; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:12px; color:#7a6d8e; position:relative; cursor:pointer; }
+  .cell.today { outline:2px solid #FF8FAB; outline-offset:-2px; font-weight:700; color:#e35d85; }
+  .cell .st { position:absolute; inset:2px; border-radius:11px; border:2.5px solid #fff; box-shadow:0 1px 5px rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .cell.has { color:transparent; }
+  /* 时间线 */
+  .tl-title { margin:10px 20px 6px; font-size:13px; color:#9b8fae; }
+  .tl { margin:0 16px; flex:1; overflow-y:auto; padding-bottom:90px; }
+  .card { background:#fff; border-radius:16px; padding:12px; margin-bottom:10px; box-shadow:0 2px 8px rgba(74,59,92,.06); display:flex; gap:12px; align-items:center; }
+  .sticker { width:56px; height:56px; border-radius:14px; border:3px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.15); display:flex; align-items:center; justify-content:center; font-size:26px; flex-shrink:0; }
+  .card .txt { font-size:14px; color:#4a3b5c; line-height:1.45; }
+  .card .meta { font-size:11px; color:#b9aec9; margin-top:3px; }
+  .badge-ai { display:inline-block; background:#EEE9FF; color:#7A5FD0; font-size:10px; border-radius:6px; padding:1px 5px; margin-left:4px; vertical-align:2px; }
+  .empty { text-align:center; color:#b9aec9; font-size:13px; padding:26px 0; }
+  /* 底部 Tab */
+  .tabbar { position:absolute; bottom:0; left:0; right:0; height:76px; background:#fff; display:flex; justify-content:space-around; align-items:flex-start; padding-top:10px; box-shadow:0 -4px 16px rgba(74,59,92,.08); }
+  .tab { font-size:11px; color:#b0a4c2; text-align:center; width:70px; cursor:pointer; }
+  .tab .ico { font-size:22px; }
+  .tab.on { color:#FF6F91; font-weight:700; }
+  .fab { position:absolute; bottom:34px; left:50%; transform:translateX(-50%); width:58px; height:58px; border-radius:50%; background:linear-gradient(135deg,#FF8FAB,#FF6F91); color:#fff; font-size:30px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 6px 18px rgba(255,111,145,.5); border:4px solid #fff; z-index:5; }
+  /* 遮罩层 */
+  .sheet { position:absolute; inset:0; background:rgba(43,36,64,.45); z-index:10; display:none; }
+  .sheet.open { display:flex; align-items:flex-end; }
+  .sheet .panel { background:#FFF9F4; width:100%; border-radius:26px 26px 0 0; padding:18px 20px 30px; max-height:88%; overflow-y:auto; }
+  .sheet h3 { font-size:16px; color:#4a3b5c; margin-bottom:12px; }
+  .photo-box { height:170px; border-radius:18px; background:linear-gradient(135deg,#FFD9E4,#FFEFD9); display:flex; align-items:center; justify-content:center; font-size:52px; margin-bottom:12px; }
+  .row-label { font-size:12px; color:#9b8fae; margin:10px 0 6px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip { padding:7px 12px; border-radius:20px; background:#fff; border:1.5px solid #E7DFF2; font-size:13px; color:#7a6d8e; cursor:pointer; }
+  .chip.on { background:#FFE3EC; border-color:#FF8FAB; color:#e35d85; font-weight:700; }
+  .copy-box { background:#fff; border-radius:14px; padding:12px; font-size:14px; color:#4a3b5c; min-height:52px; line-height:1.5; }
+  .copy-ops { display:flex; gap:8px; margin-top:8px; }
+  .op { flex:1; text-align:center; padding:8px 0; border-radius:10px; background:#fff; border:1.5px solid #E7DFF2; font-size:12px; color:#7a6d8e; cursor:pointer; }
+  .btn-main { width:100%; margin-top:14px; padding:14px 0; border-radius:16px; background:linear-gradient(135deg,#FF8FAB,#FF6F91); color:#fff; font-size:16px; font-weight:700; text-align:center; cursor:pointer; border:none; }
+  /* 照护页 */
+  .sec-title { margin:6px 20px; font-size:13px; color:#9b8fae; }
+  .care-item { background:#fff; border-radius:14px; padding:12px 14px; margin:0 16px 8px; display:flex; justify-content:space-between; align-items:center; }
+  .care-item .l { font-size:14px; color:#4a3b5c; }
+  .care-item .r { font-size:11px; color:#b9aec9; }
+  .tag { font-size:10px; border-radius:6px; padding:2px 6px; margin-right:8px; }
+  .tag-vaccine { background:#E3F0FF; color:#4A90D9; } .tag-deworm { background:#E2F7E9; color:#3DA96F; }
+  .tag-vet { background:#FFE9E3; color:#E07A5F; } .tag-expense { background:#FFF4D6; color:#C9A227; }
+  .form { margin:0 16px 12px; background:#fff; border-radius:16px; padding:12px; }
+  .form input, .form select { width:100%; padding:9px 10px; border-radius:10px; border:1.5px solid #E7DFF2; font-size:13px; margin-bottom:8px; color:#4a3b5c; }
+  /* 我的页 */
+  .mine-row { background:#fff; border-radius:14px; padding:14px; margin:0 16px 8px; font-size:14px; color:#4a3b5c; display:flex; justify-content:space-between; cursor:pointer; }
+  .toggle { width:44px; height:24px; border-radius:12px; background:#ddd4ea; position:relative; }
+  .toggle.on { background:#FF6F91; }
+  .toggle::after { content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; transition:.2s; }
+  .toggle.on::after { left:22px; }
+  /* AI 助手 */
+  .chat { flex:1; overflow-y:auto; padding:12px 16px 90px; }
+  .bubble { max-width:80%; padding:10px 12px; border-radius:14px; font-size:13px; line-height:1.5; margin-bottom:10px; }
+  .q { background:#FF6F91; color:#fff; margin-left:auto; }
+  .a { background:#fff; color:#4a3b5c; }
+  .evidence { background:#F4F0FB; border-radius:10px; padding:8px 10px; font-size:11px; color:#7a6d8e; margin-top:6px; }
+  .warn { background:#FFF1E0; color:#8a5a2b; }
+  .fix { font-size:11px; color:#b0a4c2; text-decoration:underline; cursor:pointer; }
+  .toast { position:absolute; bottom:110px; left:50%; transform:translateX(-50%); background:rgba(43,36,64,.85); color:#fff; font-size:12px; padding:8px 16px; border-radius:20px; opacity:0; transition:.3s; z-index:99; }
+  .toast.show { opacity:1; }
+  .view { display:none; flex:1; overflow-y:auto; } .view.on { display:block; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="note">交互原型 · 爪印日记 MVP（PRD V1.0）· 数据为演示用 · <span id="today-label"></span></div>
+  <div class="top"><div class="title">爪印日记</div><div class="pet">毛毛 · 英短 · 2岁</div></div>
+
+  <!-- 视图：日历 -->
+  <div class="view on" id="v-cal">
+    <div class="due-card">🐾 <span><b>年糕</b> 的体外驱虫 <b>3 天后（12-06）</b>到期</span></div>
+    <div class="cal"><div class="month">2026年12月</div><div class="grid" id="cal"></div></div>
+    <div class="tl-title" id="tl-title">12月3日 · 今天</div>
+    <div class="tl" id="tl"></div>
+  </div>
+
+  <!-- 视图：照护 -->
+  <div class="view" id="v-care">
+    <div class="sec-title">健康备忘 · 四分区</div>
+    <div class="chips" style="margin:0 20px 10px" id="care-chips"></div>
+    <div class="form">
+      <select id="f-type"><option value="vaccine">疫苗</option><option value="deworm">驱虫</option><option value="vet">就医</option><option value="expense">支出</option></select>
+      <input id="f-note" placeholder="备注（如：猫三联加强针）">
+      <button class="btn-main" style="margin-top:2px;padding:11px 0" onclick="addCare()">＋ 记一条（并排程下次提醒）</button>
+    </div>
+    <div id="care-list"></div>
+    <div style="height:90px"></div>
+  </div>
+
+  <!-- 视图：我的 -->
+  <div class="view" id="v-mine">
+    <div class="sec-title">我的</div>
+    <div class="mine-row" onclick="openChat()">🤖 AI 助手（V1.2 预览）<span style="color:#b0a4c2">›</span></div>
+    <div class="mine-row">🐱 宠物档案 · 年糕<span style="color:#b0a4c2">›</span></div>
+    <div class="mine-row" onclick="toggleAI(this)">✨ AI 文案开关 <div class="toggle on" id="ai-tg"></div></div>
+    <div class="mine-row">🔔 通知设置<span style="color:#b0a4c2">›</span></div>
+    <div class="mine-row">💎 订阅（V1.1 上线）<span style="color:#b0a4c2">›</span></div>
+    <div class="mine-row">📄 隐私政策 · AI 生成内容说明<span style="color:#b0a4c2">›</span></div>
+    <div class="mine-row">✉️ 意见反馈<span style="color:#b0a4c2">›</span></div>
+    <div style="height:90px"></div>
+  </div>
+
+  <!-- 保存页（拍照后） -->
+  <div class="sheet" id="save">
+    <div class="panel">
+      <h3>新的一条日记</h3>
+      <div class="photo-box" id="photo">🐱</div>
+      <div class="row-label">贴纸模板（PRD F1 · 6 款）</div>
+      <div class="chips" id="tpl-chips"></div>
+      <div class="row-label">配文（PRD F2 · AI 生成，可改可关）</div>
+      <div class="copy-box" id="copy"></div>
+      <div class="copy-ops">
+        <div class="op" onclick="nextCopy()">🔄 换一条（剩 <span id="cnt">2</span> 次）</div>
+        <div class="op" onclick="clearCopy()">✏️ 自己写</div>
+        <div class="op" onclick="skipCopy()">🚫 不用文案</div>
+      </div>
+      <button class="btn-main" onclick="saveSticker()">保存到 12月3日</button>
+      <div class="op" style="margin-top:10px" onclick="closeSave()">取消</div>
+    </div>
+  </div>
+
+  <!-- AI 助手（V1.2 预览） -->
+  <div class="sheet" id="chat">
+    <div class="panel" style="height:100%;display:flex;flex-direction:column">
+      <h3>🤖 AI 助手 · 问我家毛毛的事（V1.2 预览）</h3>
+      <div class="chat" id="chat-log"></div>
+      <div class="chips" style="margin-bottom:12px">
+        <div class="chip" onclick="ask('q1')">上次驱虫啥时候？</div>
+        <div class="chip" onclick="ask('q2')">打过狂犬疫苗吗？</div>
+        <div class="chip" onclick="ask('q3')">毛毛吐了怎么办？</div>
+      </div>
+      <div class="op" onclick="closeChat()">关闭</div>
+    </div>
+  </div>
+
+  <div class="fab" onclick="openSave()">＋</div>
+  <div class="tabbar">
+    <div class="tab on" id="tab-cal" onclick="go('cal')"><div class="ico">📅</div>日历</div>
+    <div class="tab" id="tab-care" onclick="go('care')"><div class="ico">💉</div>照护</div>
+    <div class="tab" id="tab-mine" onclick="go('mine')"><div class="ico">😺</div>我的</div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const TODAY = 3;
+let stickers = [
+  { d:1, e:'🐾', bg:'#FFF4D6', copy:'', ai:false },
+  { d:2, e:'😴', bg:'#E3F0FF', copy:'窝在毛毯里的小懒虫', ai:true },
+  { d:3, e:'☀️', bg:'#FFE3EC', copy:'窗台上的小监工上岗了', ai:true },
+];
+let cares = [
+  { t:'deworm',  note:'体外驱虫滴剂', meta:'11-26 · 下次 12-06' },
+  { t:'vaccine', note:'猫三联加强针',   meta:'12-01 · 下次明年 12-01' },
+  { t:'expense', note:'驱虫药 ¥128',   meta:'11-28' },
+];
+let careFilter = null, aiOn = true, copyIdx = 0, cnt = 2;
+const COPIES = ['年糕今天也太可爱了吧','窗台上的小监工上岗了','今天的年糕也在发光✨'];
+const TAGS = { vaccine:['疫苗','tag-vaccine'], deworm:['驱虫','tag-deworm'], vet:['就医','tag-vet'], expense:['支出','tag-expense'] };
+
+function renderCal() {
+  let h = ['一','二','三','四','五','六','日'].map(d=>`<div class="dow">${d}</div>`).join('');
+  h += '<div class="cell"></div>'; // 2026-12-01 是周二
+  for (let d=1; d<=31; d++) {
+    const st = stickers.filter(s=>s.d===d);
+    h += `<div class="cell ${d===TODAY?'today':''} ${st.length?'has':''}" onclick="selDay(${d})">` +
+         (st.length? st.slice(0,1).map(s=>`<div class="st" style="background:${s.bg}">${s.e}</div>`).join('') : d) + '</div>';
+  }
+  $('cal').innerHTML = h;
+}
+function renderTl(d) {
+  const list = stickers.filter(s=>s.d===d);
+  $('tl-title').textContent = `12月${d}日` + (d===TODAY?' · 今天':'');
+  $('tl').innerHTML = list.length ? list.map(s=>`
+    <div class="card"><div class="sticker" style="background:${s.bg}">${s.e}</div>
+    <div><div class="txt">${s.copy||'（无配文）'}${s.ai?'<span class="badge-ai">AI 生成</span>':''}</div>
+    <div class="meta">贴纸日记 · 可编辑</div></div></div>`).join('')
+    : `<div class="empty">这一天还没有记录<br>点下方 ＋ 拍下毛毛的今天 🐾</div>`;
+}
+function renderCare() {
+  $('care-chips').innerHTML = ['all','vaccine','deworm','vet','expense'].map(k=>{
+    const label = k==='all'?'全部':TAGS[k][0];
+    return `<div class="chip ${careFilter===k||(k==='all'&&!careFilter)?'on':''}" onclick="setFilter('${k}')">${label}</div>`;
+  }).join('');
+  const list = cares.filter(c=>!careFilter||c.t===careFilter);
+  $('care-list').innerHTML = list.length ? list.map(c=>`
+    <div class="care-item"><div class="l"><span class="tag ${TAGS[c.t][1]}">${TAGS[c.t][0]}</span>${c.note}</div>
+    <div class="r">${c.meta}</div></div>`).join('')
+    : `<div class="empty">这一类还没有记录</div>`;
+}
+function setFilter(k){ careFilter = (k==='all')?null:k; renderCare(); }
+function selDay(d){ renderTl(d); document.querySelector('.tl').scrollIntoView({behavior:'smooth'}); }
+function go(v){
+  ['cal','care','mine'].forEach(x=>{ $('v-'+x).classList.toggle('on', x===v); $('tab-'+x).classList.toggle('on', x===v); });
+}
+function openSave(){ copyIdx=0; cnt=2; $('cnt').textContent=cnt; $('copy').innerHTML = aiOn? COPIES[0]+' <span class="badge-ai">AI 生成</span>' : ''; $('save').classList.add('open'); }
+function closeSave(){ $('save').classList.remove('open'); }
+function nextCopy(){ if(cnt<=0) return toast('换一条次数用完啦'); cnt--; $('cnt').textContent=cnt; copyIdx=(copyIdx+1)%COPIES.length; $('copy').innerHTML = COPIES[copyIdx]+' <span class="badge-ai">AI 生成</span>'; }
+function clearCopy(){ $('copy').innerHTML='<input style="width:100%;border:none;outline:none;font-size:14px;color:#4a3b5c" placeholder="写点什么…">'; }
+function skipCopy(){ $('copy').textContent='（本条不带配文）'; }
+function saveSticker(){
+  const t = $('copy').innerText.trim();
+  const emoji = ['🐱','☀️','😻','🐾','🎀','🌤'][Math.floor(Math.random()*6)];
+  stickers.push({ d:TODAY, e:emoji, bg:'#FFD9E4', copy: t.startsWith('（')?'':t, ai: aiOn && !t.startsWith('（') && !!t });
+  closeSave(); renderCal(); renderTl(TODAY); toast('已保存到 12月3日 ✓（提醒排程：规则引擎）');
+}
+function toggleAI(el){ aiOn=!aiOn; el.classList.toggle('on',aiOn); toast(aiOn?'AI 文案已开启':'AI 文案已关闭（F2 开关）'); }
+function openChat(){ $('chat').classList.add('open'); if(!$('chat-log').innerHTML) $('chat-log').innerHTML='<div class="bubble a">我是爪印助手，只能查到<b>你记录过的内容</b>，查不到我会明说，也不做医疗诊断～</div>'; }
+function closeChat(){ $('chat').classList.remove('open'); }
+function add(msg, cls){ $('chat-log').innerHTML += `<div class="bubble ${cls}">${msg}</div>`; $('chat').querySelector('.chat').scrollTop=1e6; }
+function ask(k){
+  const Q={q1:'毛毛上次驱虫啥时候？',q2:'毛毛打过狂犬疫苗吗？',q3:'毛毛吐了怎么办？'};
+  add(Q[k],'q');
+  if(k==='q1') add('11月26日做了体外驱虫（滴剂）。<div class="evidence">📎 依据：11-26「体外驱虫滴剂」</div><span class="fix" onclick="toast(\'已记录纠错，感谢反馈（模拟）\')">回答有误？</span>','a');
+  if(k==='q2') add('翻了翻毛毛的记录，没有找到狂犬疫苗的记录哦。要不要现在记一条？','a warn');
+  if(k==='q3') add('我不能给出诊断建议，请尽快咨询兽医。<br><br><div class="chip" onclick="toast(\'已建就医记录（模拟）\')">📝 记录一次就医</div>','a warn');
+}
+let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1800); }
+$('today-label').textContent = '今天：12月3日';
+renderCal(); renderTl(TODAY); renderCare();
+</script>
+</body>
+</html>

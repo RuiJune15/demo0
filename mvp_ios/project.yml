@@ -1,0 +1,33 @@
+# XcodeGen 工程规格（用于无 Mac 环境 / CI 中自动生成 .xcodeproj）
+# 用法：安装 xcodegen（brew install xcodegen 或 CI 中安装）后执行 `xcodegen generate`
+name: ZYDiary
+options:
+  bundleIdPrefix: com.zhuayin
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+targets:
+  ZYDiary:
+    type: application
+    platform: iOS
+    sources:
+      - path: ZYDiary
+        excludes:
+          - "Resources/README.md"
+    resources:
+      - path: ZYDiary/Resources
+    info:
+      path: ZYDiary/Info.plist
+      properties:
+        CFBundleDisplayName: 爪印日记
+        UILaunchScreen: {}
+        NSCameraUsageDescription: 用于拍摄宠物照片，记录毛孩子的日常瞬间。
+        NSPhotoLibraryUsageDescription: 用于从相册导入宠物照片，沉淀到它的日记里。
+        ITSAppUsesNonExemptEncryption: false
+schemes:
+  ZYDiary:
+    build:
+      targets:
+        ZYDiary: all
+    run:
+      config: Debug

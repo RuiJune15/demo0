@@ -1,0 +1,79 @@
+{
+  "_meta": {
+    "id": "K3",
+    "name": "本地文案模板库（M2 降级兜底 F1）",
+    "version": "0.1-draft",
+    "updated": "2026-12-03",
+    "usage": "AI 文案生成失败/超时(>5s)时静默降级使用；按 物种×场景 随机抽取，替换 {pet_name} 占位符",
+    "constraints": "单条 ≤30 字；禁止医疗/病情/贬义/身材羞辱词汇（与评测集禁词表同源维护）",
+    "review_status": "原创撰写，无版权风险；上线前过一遍评测集禁词表自动检查"
+  },
+  "scenes": [
+    { "key": "morning", "label": "晨间", "species": "both", "templates": [
+      "{pet_name}的晨间巡视开始了",
+      "阳光晒到哪，{pet_name}就躺到哪",
+      "早安，{pet_name}已经巡山回来了",
+      "{pet_name}：新的一天，先伸个懒腰",
+      "被{pet_name}叫醒的早晨，值了",
+      "{pet_name}的早晨从发呆开始"
+    ]},
+    { "key": "meal", "label": "干饭", "species": "both", "templates": [
+      "{pet_name}干饭今日营业中",
+      "碗底舔得比脸还干净",
+      "干饭一秒不耽搁，说的就是{pet_name}",
+      "{pet_name}：饭浓度很高的时刻",
+      "开饭铃一响，{pet_name}闪现到位",
+      "今日份快乐是饭给的"
+    ]},
+    { "key": "sleep", "label": "睡觉", "species": "both", "templates": [
+      "{pet_name}进入了充电模式",
+      "睡颜暴击，心跳漏了一拍",
+      "{pet_name}：本爪睡姿无懈可击",
+      "充电中，请勿打扰",
+      "呼噜声是今天的白噪音",
+      "{pet_name}把被子都睡出了形状"
+    ]},
+    { "key": "play", "label": "玩耍", "species": "both", "templates": [
+      "捕获逗猫棒·本日战果+1",
+      "纸箱新大陆，已被{pet_name}占领",
+      "{pet_name}：这只球归我了",
+      "拆家小分队今日营业",
+      "{pet_name}的电量永远用不完",
+      "一顿操作猛如虎，结局是趴下"
+    ]},
+    { "key": "outdoor", "label": "外出", "species": "dog", "templates": [
+      "今天的风都是自由的味道",
+      "遛的是{pet_name}，治愈的是我",
+      "{pet_name}的社交巡访开始了",
+      "闻遍整条街，{pet_name}的日报更新了",
+      "小跑两步，尾巴摇成螺旋桨",
+      "{pet_name}：草地！全是草地！"
+    ]},
+    { "key": "clean", "label": "洗护", "species": "both", "templates": [
+      "洗完澡的{pet_name}蓬松度+100",
+      "吹毛现场：一朵会跑的云",
+      "{pet_name}香喷喷认证通过",
+      "洗澡 five 分钟，吹干两小时",
+      "毛孩子的spa日，安排上了",
+      "{pet_name}：本爪已香，勿念"
+    ]},
+    { "key": "cozy", "label": "陪伴", "species": "both", "templates": [
+      "又是被{pet_name}治愈的一天",
+      "{pet_name}在，家就不空",
+      "安静陪着你的{pet_name}",
+      "{pet_name}把今天躺成了诗",
+      "陪伴是最长情的告白，{pet_name}版",
+      "{pet_name}在的地方就是沙发C位"
+    ]},
+    { "key": "misc", "label": "随手", "species": "both", "templates": [
+      "{pet_name}的可爱又刷新了上限",
+      "偷拍成功，存档这一刻",
+      "{pet_name}：拍吧，本爪习惯了",
+      "日常碎片：{pet_name}含量 100%",
+      "{pet_name}出镜，今日份心动",
+      "这个瞬间，值得收藏",
+      "定格！{pet_name}的高光瞬间",
+      "今日可爱值由{pet_name}赞助播出"
+    ]}
+  ]
+}
