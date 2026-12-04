@@ -1,11 +1,8 @@
-# 无 Mac 编译验证流水线：GitHub Actions macOS runner
-# 触发：将本仓库推送到 GitHub（私有库亦有免费额度；macOS 按 10 倍分钟计）
-# 产物：xcodebuild 编译结果 —— 这就是"无 Mac 完成编译验证"的执行路径
-name: ios-build
+# 鏃?Mac 缂栬瘧楠岃瘉娴佹按绾匡細GitHub Actions macOS runner
+# 瑙﹀彂锛氫换鎰?push锛堝師 paths 杩囨护鏇炬妸"浠呭惈 workflow 鏂囦欢鐨勬帹閫?鎸℃帀鈥斺€斿凡绉婚櫎锛岃 DEBUG_LOG锛?# 浜х墿锛歺codebuild 缂栬瘧缁撴灉 鈥斺€?杩欏氨鏄?鏃?Mac 瀹屾垚缂栬瘧楠岃瘉"鐨勬墽琛岃矾寰?name: ios-build
 
 on:
   push:
-    paths: ["mvp_ios/**"]
   workflow_dispatch:
 
 jobs:
