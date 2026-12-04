@@ -7,12 +7,20 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    # macos-14 鏍囩鍦ㄨ璐﹀彿鎸囧悜鐨?ARM64 runner 涓嶅彈鏀寔锛坅nnotation: configuration not supported锛夆啋 鐢?Intel 鐨?macos-13
+    runs-on: macos-13
     defaults:
       run:
         working-directory: mvp_ios
     steps:
       - uses: actions/checkout@v4
+
+      - name: Select Xcode 15.x锛圫wiftData/iOS 17 闇€瑕侊級
+        run: |
+          for x in /Applications/Xcode_15*.app; do
+            if [ -d "$x" ]; then sudo xcode-select -s "$x"; break; fi
+          done
+          xcodebuild -version
 
       - name: Install XcodeGen
         run: brew install xcodegen
